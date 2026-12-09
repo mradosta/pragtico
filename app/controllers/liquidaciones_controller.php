@@ -1665,6 +1665,13 @@ class LiquidacionesController extends AppController {
 
         $this->Paginador->setCondition(array('Liquidacion.estado' => 'Confirmada'));
         $this->set('zipFileName', $zipFileName);
+
+        /**
+         * Only join what the view uses. Joining every belongsTo pulled Convenio.file_data
+         * (a ~124KB blob) into the temporary table used to sort all confirmed receipts,
+         * which took over 100 seconds and caused Cloudflare 524 timeouts.
+         */
+        $this->paginate['contain'] = array('Trabajador', 'Empleador');
 		parent::index();
 	}
 
